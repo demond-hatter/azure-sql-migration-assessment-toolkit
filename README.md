@@ -48,8 +48,7 @@ Named instances require SQL Browser resolution over UDP 1434 unless a fixed TCP 
 | `servers.csv` | Source SQL Server inventory and connection settings. |
 | `00-Install-Prerequisites.ps1` | Installs `Az.DataMigration`, downloads the assessment package, and validates its .NET runtime. |
 | `01-Test-Connectivity.ps1` | Tests source connectivity, authentication, database visibility, SQL version, and key permissions. |
-| `02-Run-CompatibilityAssessment.ps1` | Assesses sources sequentially in controlled batches. |
-| `02-01-Run-CompatibilityAssessment-Parallel.ps1` | Assesses the sources within each batch concurrently for faster execution. |
+| `02-Run-CompatibilityAssessment.ps1` | Assesses the sources within each controlled batch concurrently. |
 | `03-Collect-PerformanceData.ps1` | Runs concurrent performance collectors for all enabled sources for a chosen duration. |
 | `04-Generate-SkuRecommendations.ps1` | Generates sizing recommendations from a performance collection folder. |
 | `05-Summarize-Results.ps1` | Produces CSV extracts, a file catalog, and an HTML summary. |
@@ -121,21 +120,15 @@ Use `-InventoryPath` to supply another inventory and `-OutputRoot` to change the
 
 ### 4. Run compatibility assessment
 
-Start with a small pilot. The sequential script is conservative and easier to troubleshoot:
+Start with a small pilot. Sources within each batch are assessed concurrently, so choose a batch size that the assessment machine and SQL estate can tolerate:
 
 ```powershell
 .\02-Run-CompatibilityAssessment.ps1 -BatchSize 4
 ```
 
-For independent sources where the assessment machine and SQL estate can tolerate concurrent work, use the parallel version:
+`BatchSize` accepts 1 through 20 and sets the maximum number of assessment processes running concurrently. Use `-BatchSize 1` to assess sources one at a time.
 
-```powershell
-.\02-01-Run-CompatibilityAssessment-Parallel.ps1 -BatchSize 4
-```
-
-`BatchSize` accepts 1 through 20. In the sequential script it controls output grouping; sources are still assessed one at a time. In the parallel script it is the maximum number of assessment processes running concurrently.
-
-Each run creates a timestamped folder under `results`, with source-specific reports, console output, and error details.
+Each run creates a timestamped `results\compatibility-yyyyMMdd-HHmmss` folder, with source-specific reports, console output, and error details.
 
 ### 5. Collect representative performance data
 

@@ -1,8 +1,10 @@
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory)][string]$ResultsRoot,
+    [Parameter(Mandatory)]
+    [string]$ResultsRoot,
     [string]$SummaryFolder = (Join-Path $ResultsRoot -ChildPath 'summary'),
-    [ValidatePattern('^[a-zA-Z0-9]+$')][string[]]$PricingRegion = @(),
+    [ValidatePattern('^[a-zA-Z0-9]+$')]
+    [string[]]$PricingRegion = @('eastus2'),
     [switch]$SkipPricing
 )
 $ErrorActionPreference = 'Stop'
